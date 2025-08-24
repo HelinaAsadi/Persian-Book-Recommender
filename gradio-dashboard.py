@@ -3,8 +3,6 @@ import gradio as gr
 import pandas as pd
 import numpy as np
 
-
-
 import re
 
 from langchain_community.document_loaders import TextLoader
@@ -23,7 +21,7 @@ embedding_model = HuggingFaceEmbeddings(
 
 persian_books = pd.read_csv("persian_books_cleaned.csv")
 
-persian_books["cover"] = persian_books["coveruri"]  # or rename for clarity
+persian_books["cover"] = persian_books["coveruri"]
 persian_books["cover"] = np.where(
     persian_books["cover"].isna(),
     "cover-not-found.jpg",
