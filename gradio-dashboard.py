@@ -21,13 +21,6 @@ embedding_model = HuggingFaceEmbeddings(
 
 persian_books = pd.read_csv("persian_books_cleaned.csv")
 
-persian_books["cover"] = persian_books["coveruri"]
-persian_books["cover"] = np.where(
-    persian_books["cover"].isna(),
-    "cover-not-found.jpg",
-    persian_books["cover"],
-)
-
 
 tagged_description_documents = TextLoader("tagged_description.txt", encoding="utf-8").load()
 text_splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=0, separator="\n")
@@ -100,36 +93,36 @@ def recommend_books(
     for _, row in recommendations.iterrows():
         description = row["description"]
         truncated_desc_split = description.split()
-        truncated_description = " ".join(truncated_desc_split[:30]) + "..."
+        truncated_description = "..." + " ".join(truncated_desc_split[:30])
 
         if pd.isna(row["translator_name"]):
             authors_str = row["author_name"]
         else:
-            authors_str = f"{persian_books["author_name"]} and {persian_books["translator_name"]}"
+            authors_str = f"{row['author_name']} and {row['translator_name']}"
 
         caption = f"{row['title']} by {authors_str}: {truncated_description}"
-        results.append((row["cover"], caption))
+        results.append(caption)
 
-    return results
+    return pd.DataFrame(results, columns=["کتاب های پیشنهادی"])
 
 
 categories = ["همه"] + ["رمان", "کودک و نوجوان", "داستان کوتاه", "شعر معاصر", "شعر کهن"]
-tones = ["All"] + ["Happy", "Surprising", "Angry", "Suspenseful", "Sad"]
+tones = ["همه"] + ["Happy", "Sad"]
 
 
 
 with gr.Blocks(theme = gr.themes.Ocean()) as dashboard:
-    gr.Markdown("# Semantic book recommender")
+    gr.Markdown("# پیشنهادگر کتاب")
 
     with gr.Row():
-        user_query = gr.Textbox(label = "Please enter a description of a book:",
-                                placeholder = "let's say:,A story about forgiveness")
-        category_dropdown = gr.Dropdown(choices = categories, label = "Select a category:", value = "همه")
-        tone_dropdown = gr.Dropdown(choices = tones, label = "Select an emotional tone:", value = "All")
-        submit_button = gr.Button("Find recommendations")
+        user_query = gr.Textbox(label = "در مورد کتاب دلخواهت بنویس",
+                                placeholder = "...یه کتاب در مورد")
+        category_dropdown = gr.Dropdown(choices = categories, label = "موضوع خاصی میخوای؟", value = "همه")
+        tone_dropdown = gr.Dropdown(choices = tones, label = "حال و هوای کتاب چجوری باشه؟", value = "همه")
+        submit_button = gr.Button("بهم کتاب پیشنهاد بده")
 
-    gr.Markdown("## Recommendations")
-    output = gr.Gallery(label = "Recommended books", columns = 8, rows = 2)
+    gr.Markdown("## پیشنهادات")
+    output = gr.Dataframe(headers=["کتاب پیشنهادی"], label="کتاب‌ها")
 
     submit_button.click(fn = recommend_books,
                         inputs = [user_query, category_dropdown, tone_dropdown],
@@ -140,3 +133,4 @@ with gr.Blocks(theme = gr.themes.Ocean()) as dashboard:
 
 if __name__ == "__main__":
     dashboard.launch()
+
