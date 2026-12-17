@@ -11,9 +11,7 @@ The projects includes 4 main components:
 <img width="940" height="574" alt="image" src="https://github.com/user-attachments/assets/5158683c-4241-4ad5-a695-fdb5bb1549eb" />
 
 
-<br />
-<br />
-<br />
+
 Dataset: [Persian Books dataset from Kaggle](https://www.kaggle.com/datasets/saeedtqp/persian-books-dataset)  
 
 Models:
